@@ -8,25 +8,38 @@ import { WinnerModal } from "./components/WinnerModal.jsx";
 
 function App() {
   // Estado inicial del tablero
-  const [board, setBoard] = useState(Array(9).fill(null));
+  const [board, setBoard] = useState(() => {
+    const boardFromStorage =
+      window.localStorage.getItem("board");
+    //  el jason parse es para convertir el string en algo usable en JS
+    return boardFromStorage
+      ? JSON.parse(boardFromStorage)
+      : Array(9).fill(null);
+  });
   /**
    * Deviuelve un array de dos posiciones
    * Primera posicion es el estado actual
    * Segunda posicion como actualizar el estado
    * Lo del final es el valor inicial
    */
-  const [turn, setTurn] = useState(TURNS.X);
+  const [turn, setTurn] = useState(() => {
+    const turnFromStorage =
+      window.localStorage.getItem("turn");
+    return turnFromStorage ?? TURNS.X;
+  });
 
   // Estado de ganador
-  // nill es que no hay ganador y el false es que hay un empate
+  // null es que no hay ganador y el false es que hay un empate
   const [winner, setWinner] = useState(null);
 
   // Funcion para reiniciar el juego
-
   const resetGame = () => {
     setBoard(Array(9).fill(null));
     setTurn(TURNS.X);
     setWinner(null);
+
+    window.localStorage.removeItem("board");
+    window.localStorage.removeItem("turn");
   };
 
   //Check winner
@@ -49,6 +62,12 @@ function App() {
     //Cambiamos el turno
     const newTurn = turn === TURNS.X ? TURNS.O : TURNS.X;
     setTurn(newTurn);
+    // Guardar aqui partida en el local storage
+    window.localStorage.setItem(
+      "board",
+      JSON.stringify(newBoard)
+    );
+    window.localStorage.setItem("turn", newTurn);
 
     // Comprobamos si hay ganador al actualizar el tablero
     const newWinner = checkWinnerFrom(newBoard);
